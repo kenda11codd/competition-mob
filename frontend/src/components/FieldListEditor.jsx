@@ -1,0 +1,220 @@
+import { useState } from 'react'
+import { APPLICANT_FIELD_TYPES, JUDGE_FIELD_TYPES, TEXT_TYPES, VOICE_FORMATS, fieldTypeLabel, newField } from '../model.js'
+import { ScoreSlider, TextField } from './ui.jsx'
+
+// Builds a list of form fields. audience: 'applicant' | 'judge'.
+// earlierRounds: [{ round, index }] used for carry-forward (applicant only).
+export default function FieldListEditor({ fields, onChange, audience, earlierRounds = [] }) {
+  const [picking, setPicking] = useState(fields.length === 0)
+  const types = audience === 'judge' ? JUDGE_FIELD_TYPES : APPLICANT_FIELD_TYPES
+
+  const update = (id, changes) => onChange(fields.map((f) => (f.id === id ? { ...f, ...changes } : f)))
+  const remove = (id) => onChange(fields.filter((f) => f.id !== id))
+  const move = (index, delta) => {
+    const next = [...fields]
+    const [item] = next.splice(index, 1)
+    next.splice(index + delta, 0, item)
+    onChange(next)
+  }
+  const add = (type) => {
+    onChange([...fields, newField(type, audience)])
+    setPicking(false)
+  }
+
+  return (
+    <div className="field-list">
+      {fields.map((field, i) => (
+        <FieldCard
+          key={field.id}
+          field={field}
+          index={i}
+          count={fields.length}
+          audience={audience}
+          earlierRounds={earlierRounds}
+          onChange={(changes) => update(field.id, changes)}
+          onRemove={() => remove(field.id)}
+          onMove={(delta) => move(i, delta)}
+        />
+      ))}
+
+      {picking ? (
+        <div className="type-picker">
+          <p className="type-picker-title">{fields.length === 0 ? 'What should the first field be?' : 'What kind of field?'}</p>
+          <div className="type-grid">
+            {types.map((t) => (
+              <button key={t.type} className="type-chip" onClick={() => add(t.type)}>
+                <span className="type-chip-label">{t.label}</span>
+                <span className="type-chip-hint">{t.hint}</span>
+              </button>
+            ))}
+          </div>
+          {fields.length > 0 && (
+            <button className="pill ghost small" onClick={() => setPicking(false)}>
+              Cancel
+            </button>
+          )}
+        </div>
+      ) : (
+        <button className="pill dark" onClick={() => setPicking(true)}>
+          Add a field
+          <span className="pill-icon" aria-hidden="true">+</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+function FieldCard({ field, index, count, audience, earlierRounds, onChange, onRemove, onMove }) {
+  const carryOptions = earlierRounds.flatMap(({ round, index: ri }) =>
+    round.applicant.mode === 'form'
+      ? round.applicant.fields.map((f) => ({
+          value: `${round.id}::${f.id}`,
+          label: `Round ${ri + 1} (${round.name}) › ${f.label || 'Untitled field'}`,
+        }))
+      : [],
+  )
+  const carryValue = field.carryFrom ? `${field.carryFrom.roundId}::${field.carryFrom.fieldId}` : ''
+
+  return (
+    <div className="field-card">
+      <div className="field-card-head">
+        <span className="type-tag">{fieldTypeLabel(field.type)}</span>
+        <div className="field-card-actions">
+          <button className="circle small" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Move field up" title="Move up">
+            ↑
+          </button>
+          <button className="circle small" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Move field down" title="Move down">
+            ↓
+          </button>
+          <button className="circle small" onClick={onRemove} aria-label="Remove field" title="Remove">
+            ×
+          </button>
+        </div>
+      </div>
+
+      <TextField
+        label={audience === 'judge' ? 'What should judges answer?' : 'What should applicants answer?'}
+        value={field.label}
+        onChange={(label) => onChange({ label })}
+        placeholder={field.type === 'score' ? 'e.g. Strength of idea' : 'e.g. Product name'}
+        autoFocus={!field.label}
+      />
+      <TextField label="Instructions (optional)" value={field.helpText} onChange={(helpText) => onChange({ helpText })} placeholder="Shown under the question" />
+
+      {TEXT_TYPES.includes(field.type) && (
+        <TextField
+          label="Word limit (optional)"
+          type="number"
+          min="1"
+          value={field.maxWords}
+          onChange={(maxWords) => onChange({ maxWords })}
+          placeholder="No limit"
+          className="narrow"
+        />
+      )}
+
+      {field.type === 'choice' && <ChoiceOptions options={field.options} onChange={(options) => onChange({ options })} />}
+
+      {field.type === 'score' && (
+        <div className="score-setup">
+          <div className="inline-inputs">
+            <TextField label="Lowest score" type="number" value={field.scale.min} onChange={(min) => onChange({ scale: { ...field.scale, min } })} className="narrow" />
+            <TextField label="Highest score" type="number" value={field.scale.max} onChange={(max) => onChange({ scale: { ...field.scale, max } })} className="narrow" />
+          </div>
+          {Number(field.scale.max) > Number(field.scale.min) && (
+            <div className="preview-inline">
+              <p className="input-hint">Judges will see:</p>
+              <ScoreSlider min={field.scale.min} max={field.scale.max} label="Score preview" />
+            </div>
+          )}
+        </div>
+      )}
+
+      {field.type === 'feedback' && (
+        <p className="input-hint">Judges can type this or record it by voice ({VOICE_FORMATS.join(', ')}).</p>
+      )}
+
+      {audience === 'applicant' && carryOptions.length > 0 && (
+        <div className="input-group">
+          <label htmlFor={`${field.id}-carry`}>Pre-fill from an earlier round?</label>
+          <p className="input-hint">Applicants will see their earlier answer and can update it.</p>
+          <select
+            id={`${field.id}-carry`}
+            value={carryValue}
+            onChange={(e) => {
+              const [roundId, fieldId] = e.target.value.split('::')
+              onChange({ carryFrom: e.target.value ? { roundId, fieldId } : null })
+            }}
+          >
+            <option value="">No, start blank</option>
+            {carryOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div className="toggle-row">
+        <SegmentedToggle
+          label="Required?"
+          value={field.required ? 'yes' : 'no'}
+          onChange={(v) => onChange({ required: v === 'yes' })}
+          options={[
+            { value: 'yes', label: 'Required' },
+            { value: 'no', label: 'Optional' },
+          ]}
+        />
+        {audience === 'judge' && (
+          <SegmentedToggle
+            label="Who sees the answer?"
+            value={field.visibility}
+            onChange={(visibility) => onChange({ visibility })}
+            options={[
+              { value: 'shared', label: 'Applicant sees it' },
+              { value: 'private', label: 'Organizers only' },
+            ]}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ChoiceOptions({ options, onChange }) {
+  const set = (i, value) => onChange(options.map((o, j) => (j === i ? value : o)))
+  return (
+    <div className="input-group">
+      <span className="group-label">Choices</span>
+      {options.map((option, i) => (
+        <div key={i} className="option-row">
+          <input value={option} onChange={(e) => set(i, e.target.value)} placeholder={`Choice ${i + 1}`} aria-label={`Choice ${i + 1}`} />
+          {options.length > 2 && (
+            <button className="circle small" onClick={() => onChange(options.filter((_, j) => j !== i))} aria-label={`Remove choice ${i + 1}`}>
+              ×
+            </button>
+          )}
+        </div>
+      ))}
+      <button className="pill ghost small" onClick={() => onChange([...options, ''])}>
+        + Add a choice
+      </button>
+    </div>
+  )
+}
+
+function SegmentedToggle({ label, value, onChange, options }) {
+  return (
+    <div className="segmented-group">
+      <span className="group-label">{label}</span>
+      <div className="segmented" role="radiogroup" aria-label={label}>
+        {options.map((o) => (
+          <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

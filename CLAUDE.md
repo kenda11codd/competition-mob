@@ -12,8 +12,22 @@ Shared instructions for Claude Code. This file is committed so every contributor
 
 - The platform is for any competition, not just Grove City's. Don't hardcode round counts, round names, deadlines, or competition-specific rules. Organizers define each competition's rounds, timeline, and per-round applicant and judge tasks in the app, so model these as data.
 - Treat the Grove City Elevator Pitch and Wolverine Venture Battle competitions as example configurations and test data, not as built-in logic.
+- Rounds have no fixed "type" (written/video/live). Each round is defined by two organizer-built forms: an **applicant form** (fields + input type per field + application due date) and a **judge form** (fields + input type per field + judging due date, or "no judging" for that round). Model fields generically (label, input type, options, required) so new input types can be added without schema changes.
+- No database yet: use dummy data behind the functions in `frontend/src/api/`. Keep those functions Promise-based so they can be swapped for real API calls later. Uploads (logo, PDF rubric) are held in memory for now.
 - Terminology: a competition is made of **rounds**. Use "round" (not "phase") in code, UI, and docs.
-- Judges and rubrics are set per round, not per competition. A judge may be in some rounds and not others, and each round can have a different rubric.
+- Judges are set per round. A judge may be in some rounds and not others.
+- Rubric: one PDF uploaded for the whole competition, with an optional different PDF for a specific round.
+- Each round has its own opens date and due date for the applicant form, plus a judging due date if judged.
+- Who can take part in a round: everyone, or only applicants who advanced from the previous round. Store advancement as a per-applicant, per-round boolean.
+- The organizer sets how many applicants advance from a judged round.
+- A round with no applicant form shows applicants an information screen instead (for example, live presentation details).
+- Applicant field options set by the organizer: max words for text fields, and "carry forward", which pre-fills a field from a chosen field in an earlier round so applicants update it rather than retype it.
+- Judge field options: each field is either shared with the applicant (feedback) or private to organizers. A "score" field renders as a slider with a range the organizer sets.
+- Voice feedback audio formats: tentatively MP3, MP4, and M4A.
+- No video upload field for now (no file storage chosen). Applicants submit videos as a link (YouTube, Drive, etc.).
+- Any text field with a word limit shows a live word count and clearly flags when the limit is exceeded (use `WordLimitInput` in `frontend/src/components/ui.jsx`). Going over the limit blocks submission: disable submitting with a plain explanation of which field is over, and enforce the limit on the backend too.
+- Organizers can preview each round as an applicant and as a judge, and can start a new competition by copying a past one.
+- Competition setup saves as a draft after each step, so organizers can leave and finish later.
 - Judges are assigned specific submissions per round. Don't assume every judge sees every submission.
 - A submission's status in a round is four separate fields, not one combined status: Submission (applicant: not submitted / submitted), Judging (judges: not started / in progress with N of M done / complete), Decision (judges: advanced / did not advance, only after judging is complete), and Feedback (applicant: not viewed / viewed, only after feedback is released). Derive these from underlying data (submission exists, judge evaluations done, timestamps) where possible instead of storing a manually updated status.
 - Track whether an applicant has viewed their feedback in the app's own database (for example, a viewed-at timestamp), not through an analytics tool like PostHog. Organizers see this in the app.

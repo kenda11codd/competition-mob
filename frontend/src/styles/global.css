@@ -10,6 +10,9 @@
   --lime: #a8e06f;         /* accent for the primary action; use sparingly */
   --lime-hover: #97d35b;
   --lime-soft: #cdeeaa;    /* lime-tinted text on dark surfaces */
+  --line: #c6ccc0;         /* dashed borders, hover outlines */
+  --warning-bg: #fbefd9;   /* "before you continue" messages */
+  --warning-text: #6b3d00;
 
   --radius-card: 32px;
   --radius-pill: 999px;
