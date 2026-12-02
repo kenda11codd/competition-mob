@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import OrganizerHome from './pages/OrganizerHome.jsx'
+import CreateCompetition from './pages/CreateCompetition.jsx'
 import './styles/global.css'
+import './styles/setup.css'
 
 // Login is skipped for now: the app opens as a signed-in organizer.
 // Simple view switching until real routing is needed.
 export default function App() {
   const [view, setView] = useState({ name: 'home' })
-  const goHome = () => setView({ name: 'home' })
+  const goHome = () => {
+    setView({ name: 'home' })
+    window.scrollTo({ top: 0 })
+  }
 
   return (
     <>
@@ -20,15 +25,13 @@ export default function App() {
         {view.name === 'home' && (
           <OrganizerHome
             onCreate={() => setView({ name: 'create' })}
-            onOpen={(competition) => setView({ name: 'competition', competition })}
+            onOpen={(competition) =>
+              setView(competition.status === 'draft' ? { name: 'create', competitionId: competition.id } : { name: 'competition', competition })
+            }
           />
         )}
-        {view.name === 'create' && (
-          <ComingSoon title="Create a competition" onBack={goHome} />
-        )}
-        {view.name === 'competition' && (
-          <ComingSoon title={view.competition.name} onBack={goHome} />
-        )}
+        {view.name === 'create' && <CreateCompetition key={view.competitionId ?? 'new'} competitionId={view.competitionId} onExit={goHome} />}
+        {view.name === 'competition' && <ComingSoon title={view.competition.name} onBack={goHome} />}
       </main>
     </>
   )

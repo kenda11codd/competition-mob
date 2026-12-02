@@ -14,15 +14,20 @@ It was inspired by the software used to manage Grove City College's Entrepreneur
 
 ### Creating a competition
 
-Organizers build each competition in the app instead of choosing from a fixed template. When creating a competition, an organizer sets:
+Organizers build each competition in the app, step by step, instead of choosing from a fixed template. They can start from scratch or copy a past competition. Setup is saved as a draft after each step, so organizers can leave and finish later. When creating a competition, an organizer sets:
 
-- **Competition details**: name, start date, and end date.
-- **Rounds**: as many as the competition needs, in order. Each round has:
-  - its own timeline (when it opens, when submissions are due, when judging ends, when it closes),
-  - when email reminders go out before its deadlines and events,
-  - what applicants need to do (for example, submit a written application, upload a video, or present live),
-  - its own set of judges and what they need to do (for example, review, give feedback, select who advances, or score),
-  - its own rubric.
+- **Competition details**: name, description, logo (image upload), start and end dates, and rubric (PDF upload).
+- **Rounds**: as many as the competition needs, in order. Since competitions are structured differently, the organizer builds each round's forms instead of picking a round type. Each round has:
+  - **Dates**: when the round opens and when applications are due.
+  - **Who can take part**: everyone, or only applicants who advanced from the previous round.
+  - **Applicant form**: the fields applicants fill in, each with an input type (for example, short text, long text, date, or a choice from options). Text fields can have a word limit; applicants see a live word count and can't submit while over the limit. A field can carry forward an answer from an earlier round, so applicants update it instead of retyping it. A round can have no form, in which case applicants see an information screen instead (for example, live presentation details).
+  - **Judge form**: the fields judges fill in, with input types, plus the judging due date. Score fields appear as a slider with a range the organizer chooses. Each field is either shared with the applicant as feedback or kept private to organizers. A round can have no judging at all.
+  - **Advancement**: how many applicants advance from a judged round.
+  - **Rubric**: the competition's rubric, or a different PDF for this round.
+  - its own set of judges,
+  - when email reminders go out before its deadlines and events.
+
+Organizers can preview each round as an applicant and as a judge.
 
 ### Assigning judges
 

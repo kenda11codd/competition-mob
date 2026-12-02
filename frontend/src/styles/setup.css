@@ -1,0 +1,747 @@
+/* Styles for guided steps, the form builder, and previews.
+   Uses the tokens defined in global.css. */
+
+/* ---------- Shared small variants ---------- */
+.pill.small {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.circle.small {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1rem;
+}
+
+.circle:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Ghost pills on dark cards */
+.card.featured .pill.ghost {
+  color: var(--on-forest);
+  border-color: var(--forest-soft);
+}
+
+.card.featured .pill.ghost:hover {
+  border-color: var(--lime-soft);
+}
+
+/* ---------- Guided steps ---------- */
+.step {
+  max-width: 40rem;
+}
+
+.step-title {
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  margin-top: 0.5rem;
+}
+
+.step .lead {
+  margin: 0.75rem 0 0;
+}
+
+.step-body {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.step-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+}
+
+.sub-question {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.substep {
+  font-weight: 600;
+  color: var(--muted);
+  margin: -1rem 0 1.5rem;
+}
+
+/* Progress: round dots in a row */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+
+.progress li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.progress-dot {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.progress li.done .progress-dot {
+  background: var(--lime-soft);
+  color: var(--ink);
+}
+
+.progress li.current {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+
+.progress li.current .progress-dot {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .progress li:not(.current) .progress-label {
+    display: none;
+  }
+  .progress li:not(.current) {
+    padding-right: 0.3rem;
+  }
+}
+
+.problems {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 20px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.problems p {
+  font-weight: 600;
+}
+
+.problems ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* ---------- Inputs ---------- */
+.input-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.input-group label,
+.group-label {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.input-hint {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+input[type='text'],
+input[type='number'],
+input[type='date'],
+input[type='email'],
+input[type='url'],
+input:not([type]),
+textarea,
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 0.8rem 1.1rem;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--forest);
+}
+
+input.narrow {
+  max-width: 12rem;
+}
+
+.inline-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+/* ---------- Word limit ---------- */
+.word-limit {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.word-count {
+  justify-self: end;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.word-count.over {
+  padding: 0.2rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+input.over-limit,
+textarea.over-limit,
+input.over-limit:focus,
+textarea.over-limit:focus {
+  border-color: var(--warning-text);
+}
+
+/* ---------- This-or-that choice cards ---------- */
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.choice-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  text-align: left;
+  padding: 1.25rem 3.25rem 1.25rem 1.4rem;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.choice-card:hover {
+  border-color: var(--line);
+}
+
+.choice-card.selected {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+
+.choice-title {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.choice-desc {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.choice-check {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.choice-card.selected .choice-check {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+/* ---------- File upload ---------- */
+.file-drop {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 24px;
+  border: 2px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.file-drop:hover {
+  border-color: var(--forest);
+  color: var(--ink);
+}
+
+.file-drop.static {
+  cursor: default;
+}
+
+.file-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--lime);
+  font-size: 1.3rem;
+}
+
+.file-chosen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.file-name {
+  font-weight: 600;
+  flex: 1;
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.file-thumb {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg);
+}
+
+.file-badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--lime);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* ---------- Score slider ---------- */
+.score-slider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.score-slider input[type='range'] {
+  flex: 1;
+  appearance: none;
+  height: 1rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--lime) var(--fill), var(--bg) var(--fill));
+  cursor: pointer;
+}
+
+.score-slider input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--forest);
+  border: 4px solid var(--surface);
+}
+
+.score-slider input[type='range']::-moz-range-thumb {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--forest);
+  border: 4px solid var(--surface);
+}
+
+.score-bubble {
+  min-width: 4.5rem;
+  text-align: center;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--forest);
+  color: var(--lime);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.score-bubble small {
+  color: var(--lime-soft);
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+/* ---------- Form builder ---------- */
+.field-list {
+  display: grid;
+  gap: 1rem;
+  justify-items: stretch;
+}
+
+.field-list > .pill {
+  justify-self: start;
+}
+
+.field-card {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.field-card input,
+.field-card textarea,
+.field-card select {
+  background: var(--bg);
+}
+
+.field-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.field-card-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.type-tag {
+  display: inline-block;
+  padding: 0.25rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--forest);
+  color: var(--lime);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.type-tag.subtle {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.type-picker {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  border: 2px dashed var(--line);
+}
+
+.type-picker-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.type-chip {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  text-align: left;
+  padding: 0.85rem 1.1rem;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid transparent;
+}
+
+.type-chip:hover {
+  border-color: var(--forest);
+}
+
+.type-chip-label {
+  font-weight: 600;
+}
+
+.type-chip-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.option-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.input-group > .pill {
+  justify-self: start;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.segmented-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+}
+
+.segmented button {
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.segmented button.on {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+
+.score-setup {
+  display: grid;
+  gap: 1rem;
+}
+
+.preview-inline {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 22px;
+  background: var(--bg);
+}
+
+/* ---------- Rounds overview ---------- */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Review ---------- */
+.review {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.review-section {
+  padding: 1.4rem 1.6rem;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.review-head h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.review-strong {
+  font-weight: 600;
+}
+
+.review-uploads {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.review-rounds {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.done-card {
+  padding: 3rem 2.25rem;
+}
+
+/* ---------- Previews ---------- */
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.5rem;
+  background: var(--forest);
+  color: var(--on-forest);
+  font-weight: 600;
+}
+
+.preview-page {
+  padding: 2rem 0 4rem;
+}
+
+.narrow-page {
+  max-width: 40rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.narrow-page .lead {
+  margin: 0;
+}
+
+.preview-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.narrow-page > .pill {
+  justify-self: start;
+}
+
+.info-card .info-message {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.carry-note {
+  font-size: 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 14px;
+  background: var(--lime-soft);
+  color: var(--ink);
+}
+
+.choice-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Judge view: rubric and evaluation side by side, each scrolling on its own */
+.judge-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 0 1rem;
+  height: calc(100vh - 8rem);
+}
+
+.judge-pane {
+  overflow-y: auto;
+  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.judge-pane input,
+.judge-pane textarea,
+.judge-pane .choice-pill {
+  background: var(--bg);
+}
+
+.judge-pane .pill {
+  justify-self: start;
+}
+
+.rubric-frame {
+  width: 100%;
+  height: 70vh;
+  border: none;
+  border-radius: 18px;
+}
+
+@media (max-width: 760px) {
+  .judge-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
