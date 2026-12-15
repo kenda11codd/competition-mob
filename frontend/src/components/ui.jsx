@@ -99,7 +99,8 @@ export function ChoiceCards({ value, onChange, options, label }) {
 }
 
 // File picker held in memory (no storage service yet). value: { name, url } | null
-export function FileUpload({ label, hint, accept, value, onChange, kind = 'file' }) {
+// label can be left out when the surrounding form already shows one (pass ariaLabel).
+export function FileUpload({ label, ariaLabel, hint, accept, value, onChange, kind = 'file' }) {
   const inputRef = useRef(null)
   const id = useId()
 
@@ -111,15 +112,15 @@ export function FileUpload({ label, hint, accept, value, onChange, kind = 'file'
 
   return (
     <div className="input-group">
-      <label htmlFor={id}>{label}</label>
+      {label && <label htmlFor={id}>{label}</label>}
       {hint && <p className="input-hint">{hint}</p>}
-      <input id={id} ref={inputRef} type="file" accept={accept} hidden onChange={(e) => handleFile(e.target.files[0])} />
+      <input id={id} ref={inputRef} type="file" accept={accept} aria-label={ariaLabel} hidden onChange={(e) => handleFile(e.target.files[0])} />
       {value ? (
         <div className="file-chosen">
           {kind === 'image' && value.url ? (
             <img src={value.url} alt="" className="file-thumb" />
           ) : (
-            <span className="file-badge" aria-hidden="true">PDF</span>
+            <span className="file-badge" aria-hidden="true">{fileExtension(value.name)}</span>
           )}
           <span className="file-name">{value.name}</span>
           <button className="pill ghost small" onClick={() => inputRef.current.click()}>
@@ -145,6 +146,11 @@ export function FileUpload({ label, hint, accept, value, onChange, kind = 'file'
       )}
     </div>
   )
+}
+
+function fileExtension(name) {
+  const dot = name.lastIndexOf('.')
+  return dot > 0 ? name.slice(dot + 1).toUpperCase().slice(0, 4) : 'FILE'
 }
 
 export function countWords(text) {

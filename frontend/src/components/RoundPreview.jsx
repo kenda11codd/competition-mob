@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { TEAM_MEMBER_FIELDS, VOICE_FORMATS, newTeamMember } from '../model.js'
 import { formatLongDate } from '../competitionStatus.js'
-import { ScoreSlider, WordLimitInput } from './ui.jsx'
+import { FileUpload, ScoreSlider, WordLimitInput } from './ui.jsx'
 
 // Shows a round exactly as an applicant or judge would see it.
 // audience: 'applicant' | 'judge'
@@ -138,12 +138,7 @@ function PreviewField({ field, carryNote, tag }) {
       )
       break
     case 'file':
-      input = (
-        <div className="file-drop static">
-          <span className="file-drop-icon" aria-hidden="true">+</span>
-          Upload a file
-        </div>
-      )
+      input = <PreviewFileUpload field={field} />
       break
     case 'team':
       input = <TeamMembersInput field={field} />
@@ -269,3 +264,10 @@ function ChoiceInput({ field }) {
 }
 
 const OTHER = '__other__'
+
+// A working upload so organizers can try it. Files stay in the browser
+// (no file storage chosen yet).
+function PreviewFileUpload({ field }) {
+  const [file, setFile] = useState(null)
+  return <FileUpload ariaLabel={field.label || 'Upload a file'} value={file} onChange={setFile} />
+}

@@ -314,10 +314,6 @@ textarea.over-limit:focus {
   color: var(--ink);
 }
 
-.file-drop.static {
-  cursor: default;
-}
-
 .file-drop-icon {
   display: grid;
   place-items: center;
