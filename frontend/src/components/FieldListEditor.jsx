@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { APPLICANT_FIELD_TYPES, JUDGE_FIELD_TYPES, TEAM_MEMBER_FIELDS, TEXT_TYPES, VOICE_FORMATS, fieldTypeLabel, newField } from '../model.js'
+import { APPLICANT_FIELD_TYPES, JUDGE_FIELD_TYPES, TEAM_MEMBER_FIELDS, TEXT_TYPES, VOICE_FORMATS, fieldTypeLabel, formatPercent, newField, scoreWeights } from '../model.js'
 import { ScoreSlider, TextField } from './ui.jsx'
 
 // Builds a list of form fields. audience: 'applicant' | 'judge'.
@@ -7,6 +7,7 @@ import { ScoreSlider, TextField } from './ui.jsx'
 export default function FieldListEditor({ fields, onChange, audience, earlierRounds = [] }) {
   const [picking, setPicking] = useState(fields.length === 0)
   const types = audience === 'judge' ? JUDGE_FIELD_TYPES : APPLICANT_FIELD_TYPES
+  const weights = scoreWeights(fields)
 
   const update = (id, changes) => onChange(fields.map((f) => (f.id === id ? { ...f, ...changes } : f)))
   const remove = (id) => onChange(fields.filter((f) => f.id !== id))
@@ -31,11 +32,14 @@ export default function FieldListEditor({ fields, onChange, audience, earlierRou
           count={fields.length}
           audience={audience}
           earlierRounds={earlierRounds}
+          weights={weights}
           onChange={(changes) => update(field.id, changes)}
           onRemove={() => remove(field.id)}
           onMove={(delta) => move(i, delta)}
         />
       ))}
+
+      {weights.scored.length > 1 && <WeightSummary weights={weights} />}
 
       {picking ? (
         <div className="type-picker">
@@ -64,7 +68,7 @@ export default function FieldListEditor({ fields, onChange, audience, earlierRou
   )
 }
 
-function FieldCard({ field, index, count, audience, earlierRounds, onChange, onRemove, onMove }) {
+function FieldCard({ field, index, count, audience, earlierRounds, weights, onChange, onRemove, onMove }) {
   const carryOptions = earlierRounds.flatMap(({ round, index: ri }) =>
     round.applicant.mode === 'form'
       ? round.applicant.fields.map((f) => ({
@@ -135,6 +139,16 @@ function FieldCard({ field, index, count, audience, earlierRounds, onChange, onR
           <div className="inline-inputs">
             <TextField label="Lowest score" type="number" value={field.scale.min} onChange={(min) => onChange({ scale: { ...field.scale, min } })} className="narrow" />
             <TextField label="Highest score" type="number" value={field.scale.max} onChange={(max) => onChange({ scale: { ...field.scale, max } })} className="narrow" />
+            <TextField
+              label="Weight (% of total score)"
+              type="number"
+              min="0"
+              max="100"
+              value={field.weight ?? ''}
+              onChange={(weight) => onChange({ weight })}
+              placeholder={weights.custom ? '' : `${formatPercent(weights.shares[field.id] ?? 100)} (equal)`}
+              className="narrow"
+            />
           </div>
           {Number(field.scale.max) > Number(field.scale.min) && (
             <div className="preview-inline">
@@ -249,5 +263,24 @@ function SegmentedToggle({ label, value, onChange, options }) {
         ))}
       </div>
     </div>
+  )
+}
+
+// One plain sentence about how the score questions add up.
+function WeightSummary({ weights }) {
+  const { scored, custom, total, shares } = weights
+  if (!custom) {
+    return (
+      <p className="weight-summary">
+        All {scored.length} score questions count equally ({formatPercent(100 / scored.length)} each). Enter weights to change this.
+      </p>
+    )
+  }
+  const ok = Math.abs(total - 100) < 0.01
+  const parts = scored.map((f) => formatPercent(shares[f.id])).join(' + ')
+  return (
+    <p className={`weight-summary${ok ? ' ok' : ' off'}`}>
+      {ok ? `Weights: ${parts} = 100%.` : `Weights add up to ${formatPercent(total)}. They need to add up to 100%.`}
+    </p>
   )
 }

@@ -100,11 +100,47 @@ export function newField(type, audience) {
     field.options = ['', '']
     field.allowOther = false // adds an "Other" choice with a text box
   }
-  if (type === 'score') field.scale = { min: 0, max: 10 }
+  if (type === 'score') {
+    field.scale = { min: 0, max: 10 }
+    field.weight = '' // percent of the total score; blank on every score question = equal weights
+  }
   if (type === 'team') field.maxMembers = '' // blank = no limit
   if (audience === 'applicant') field.carryFrom = null // { roundId, fieldId }
   if (audience === 'judge') field.visibility = type === 'score' ? 'private' : 'shared' // 'shared' | 'private'
   return field
+}
+
+// ---------- Score weights ----------
+// Each score question can be worth a percentage of a judge's total score.
+// If no weights are entered, every score question counts equally.
+
+const hasWeight = (f) => f.weight !== undefined && f.weight !== ''
+
+export function scoreWeights(fields) {
+  const scored = fields.filter((f) => f.type === 'score')
+  const custom = scored.some(hasWeight)
+  const total = scored.reduce((sum, f) => sum + (Number(f.weight) || 0), 0)
+  const shares = Object.fromEntries(
+    scored.map((f) => [f.id, custom ? Number(f.weight) || 0 : scored.length ? 100 / scored.length : 0]),
+  )
+  return { scored, custom, total, shares }
+}
+
+export function formatPercent(n) {
+  return `${Math.round(n * 10) / 10}%`
+}
+
+export function validateWeights(fields) {
+  const { scored, custom, total } = scoreWeights(fields)
+  if (!custom) return []
+  const problems = []
+  scored.forEach((f, i) => {
+    const name = f.label.trim() ? `“${f.label.trim()}”` : `Score question ${i + 1}`
+    if (!hasWeight(f)) problems.push(`${name} needs a weight, or clear all weights to count questions equally.`)
+    else if (!(Number(f.weight) > 0)) problems.push(`${name} needs a weight above 0%.`)
+  })
+  if (Math.abs(total - 100) > 0.01) problems.push(`Score weights add up to ${formatPercent(total)}. They need to add up to 100%.`)
+  return problems
 }
 
 // ---------- Validation: each returns a list of plain-language problems ----------
@@ -163,6 +199,7 @@ export function validateJudging(r) {
   if (r.judging.dueAt && r.dueAt && r.judging.dueAt < r.dueAt) problems.push('Judging must be due on or after the application due date.')
   if (r.judging.fields.length === 0) problems.push('Add at least one field for judges.')
   problems.push(...validateFields(r.judging.fields))
+  problems.push(...validateWeights(r.judging.fields))
   if (r.judging.advanceCount !== '' && !(Number(r.judging.advanceCount) > 0))
     problems.push('The number advancing must be a positive number, or left blank.')
   return problems

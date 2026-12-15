@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TEAM_MEMBER_FIELDS, VOICE_FORMATS, newTeamMember } from '../model.js'
+import { TEAM_MEMBER_FIELDS, VOICE_FORMATS, formatPercent, newTeamMember, scoreWeights } from '../model.js'
 import { formatLongDate } from '../competitionStatus.js'
 import { FileUpload, ScoreSlider, WordLimitInput } from './ui.jsx'
 
@@ -66,6 +66,7 @@ function ApplicantView({ competition, round, roundIndex }) {
 
 function JudgeView({ competition, round }) {
   const rubric = round.rubric && !round.rubric.pending ? round.rubric : competition.rubric
+  const weights = scoreWeights(round.judging.fields)
   if (!round.judging.enabled) {
     return (
       <div className="container narrow-page">
@@ -93,7 +94,12 @@ function JudgeView({ competition, round }) {
         <p className="muted">{round.judging.dueAt ? `Due ${formatLongDate(round.judging.dueAt)}` : 'Due date not set yet'}</p>
         <div className="preview-form">
           {round.judging.fields.map((f) => (
-            <PreviewField key={f.id} field={f} tag={f.visibility === 'private' ? 'Organizers only' : 'Applicant sees this'} />
+            <PreviewField
+              key={f.id}
+              field={f}
+              tag={f.visibility === 'private' ? 'Organizers only' : 'Applicant sees this'}
+              weightNote={weights.scored.length > 1 && f.type === 'score' ? `Worth ${formatPercent(weights.shares[f.id])} of the total score` : null}
+            />
           ))}
         </div>
       </section>
@@ -101,7 +107,7 @@ function JudgeView({ competition, round }) {
   )
 }
 
-function PreviewField({ field, carryNote, tag }) {
+function PreviewField({ field, carryNote, tag, weightNote }) {
   const [score, setScore] = useState(null)
   let input
   switch (field.type) {
@@ -168,6 +174,7 @@ function PreviewField({ field, carryNote, tag }) {
         {!field.required && <span className="muted"> (optional)</span>}
         {tag && <span className="type-tag subtle">{tag}</span>}
       </span>
+      {weightNote && <p className="input-hint">{weightNote}</p>}
       {field.helpText && <p className="input-hint">{field.helpText}</p>}
       {carryNote && <p className="carry-note">{carryNote}</p>}
       {input}
