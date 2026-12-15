@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { APPLICANT_FIELD_TYPES, JUDGE_FIELD_TYPES, TEXT_TYPES, VOICE_FORMATS, fieldTypeLabel, newField } from '../model.js'
+import { APPLICANT_FIELD_TYPES, JUDGE_FIELD_TYPES, TEAM_MEMBER_FIELDS, TEXT_TYPES, VOICE_FORMATS, fieldTypeLabel, newField } from '../model.js'
 import { ScoreSlider, TextField } from './ui.jsx'
 
 // Builds a list of form fields. audience: 'applicant' | 'judge'.
@@ -96,7 +96,7 @@ function FieldCard({ field, index, count, audience, earlierRounds, onChange, onR
         label={audience === 'judge' ? 'What should judges answer?' : 'What should applicants answer?'}
         value={field.label}
         onChange={(label) => onChange({ label })}
-        placeholder={field.type === 'score' ? 'e.g. Strength of idea' : 'e.g. Product name'}
+        placeholder={field.type === 'score' ? 'e.g. Strength of idea' : field.type === 'team' ? 'e.g. Your team' : 'e.g. Product name'}
         autoFocus={!field.label}
       />
       <TextField label="Instructions (optional)" value={field.helpText} onChange={(helpText) => onChange({ helpText })} placeholder="Shown under the question" />
@@ -113,7 +113,22 @@ function FieldCard({ field, index, count, audience, earlierRounds, onChange, onR
         />
       )}
 
-      {field.type === 'choice' && <ChoiceOptions options={field.options} onChange={(options) => onChange({ options })} />}
+      {field.type === 'choice' && (
+        <>
+          <ChoiceOptions options={field.options} onChange={(options) => onChange({ options })} />
+          <div className="toggle-row">
+            <SegmentedToggle
+              label="Add an “Other” choice?"
+              value={field.allowOther ? 'yes' : 'no'}
+              onChange={(v) => onChange({ allowOther: v === 'yes' })}
+              options={[
+                { value: 'no', label: 'No' },
+                { value: 'yes', label: 'Yes, let them type it' },
+              ]}
+            />
+          </div>
+        </>
+      )}
 
       {field.type === 'score' && (
         <div className="score-setup">
@@ -127,6 +142,24 @@ function FieldCard({ field, index, count, audience, earlierRounds, onChange, onR
               <ScoreSlider min={field.scale.min} max={field.scale.max} label="Score preview" />
             </div>
           )}
+        </div>
+      )}
+
+      {field.type === 'team' && (
+        <div className="team-setup">
+          <p className="input-hint">
+            Applicants fill in one row per team member: {TEAM_MEMBER_FIELDS.map((c) => c.label).join(', ')}. They start with one row and can
+            add more.
+          </p>
+          <TextField
+            label="Most team members (optional)"
+            type="number"
+            min="1"
+            value={field.maxMembers}
+            onChange={(maxMembers) => onChange({ maxMembers })}
+            placeholder="No limit"
+            className="narrow"
+          />
         </div>
       )}
 

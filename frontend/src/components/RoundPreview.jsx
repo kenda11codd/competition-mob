@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { VOICE_FORMATS } from '../model.js'
+import { TEAM_MEMBER_FIELDS, VOICE_FORMATS, newTeamMember } from '../model.js'
 import { formatLongDate } from '../competitionStatus.js'
 import { ScoreSlider, WordLimitInput } from './ui.jsx'
 
@@ -124,15 +124,7 @@ function PreviewField({ field, carryNote, tag }) {
       input = <input type="url" placeholder="https://" />
       break
     case 'choice':
-      input = (
-        <div className="choice-pills">
-          {field.options.filter((o) => o.trim()).map((o) => (
-            <label key={o} className="choice-pill">
-              <input type="radio" name={field.id} /> {o}
-            </label>
-          ))}
-        </div>
-      )
+      input = <ChoiceInput field={field} />
       break
     case 'yes_no':
       input = (
@@ -152,6 +144,9 @@ function PreviewField({ field, carryNote, tag }) {
           Upload a file
         </div>
       )
+      break
+    case 'team':
+      input = <TeamMembersInput field={field} />
       break
     case 'score':
       input = <ScoreSlider min={field.scale.min} max={field.scale.max} value={score} onChange={setScore} label={field.label} />
@@ -184,3 +179,93 @@ function PreviewField({ field, carryNote, tag }) {
     </div>
   )
 }
+
+// One row per team member. Starts with a single row; applicants add more up to
+// the organizer's limit (if any) and can remove any row except the last one.
+function TeamMembersInput({ field }) {
+  const [members, setMembers] = useState(() => [newTeamMember()])
+  const max = field.maxMembers === '' ? Infinity : Number(field.maxMembers)
+  const canAdd = members.length < max
+
+  const update = (id, key, value) => setMembers(members.map((m) => (m.id === id ? { ...m, [key]: value } : m)))
+
+  return (
+    <div className="team-members">
+      {members.map((member, i) => (
+        <div key={member.id} className="team-member" role="group" aria-label={`Team member ${i + 1}`}>
+          <div className="team-member-head">
+            <span className="team-member-title">Team member {i + 1}</span>
+            {members.length > 1 && (
+              <button
+                type="button"
+                className="circle small"
+                onClick={() => setMembers(members.filter((m) => m.id !== member.id))}
+                aria-label={`Remove team member ${i + 1}`}
+                title="Remove"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <div className="team-member-grid">
+            {TEAM_MEMBER_FIELDS.map((col) => (
+              <label key={col.key} className="team-member-input">
+                <span>{col.label}</span>
+                <input
+                  type={col.inputType}
+                  value={member[col.key]}
+                  placeholder={col.placeholder}
+                  onChange={(e) => update(member.id, col.key, e.target.value)}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+      {canAdd ? (
+        <button type="button" className="pill ghost small" onClick={() => setMembers([...members, newTeamMember()])}>
+          + Add a team member
+        </button>
+      ) : (
+        <p className="input-hint">Teams can have up to {max} {max === 1 ? 'member' : 'members'}.</p>
+      )}
+    </div>
+  )
+}
+
+// Radio pills for the organizer's choices, plus an optional "Other" pill that
+// reveals a text box for the applicant's own answer.
+function ChoiceInput({ field }) {
+  const [selected, setSelected] = useState(null)
+  const [otherText, setOtherText] = useState('')
+  const choices = field.options.filter((o) => o.trim())
+
+  return (
+    <>
+      <div className="choice-pills">
+        {choices.map((o) => (
+          <label key={o} className="choice-pill">
+            <input type="radio" name={field.id} checked={selected === o} onChange={() => setSelected(o)} /> {o}
+          </label>
+        ))}
+        {field.allowOther && (
+          <label className="choice-pill">
+            <input type="radio" name={field.id} checked={selected === OTHER} onChange={() => setSelected(OTHER)} /> Other
+          </label>
+        )}
+      </div>
+      {field.allowOther && selected === OTHER && (
+        <input
+          type="text"
+          value={otherText}
+          onChange={(e) => setOtherText(e.target.value)}
+          placeholder="Type your answer"
+          aria-label={`${field.label || 'Choice'}: other answer`}
+          autoFocus
+        />
+      )}
+    </>
+  )
+}
+
+const OTHER = '__other__'

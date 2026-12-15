@@ -11,7 +11,22 @@ export const APPLICANT_FIELD_TYPES = [
   { type: 'file', label: 'File upload', hint: 'Slides, a business plan, or a PDF' },
   { type: 'link', label: 'Link', hint: 'A website, or a video on YouTube or Drive' },
   { type: 'email', label: 'Email', hint: 'An email address' },
+  { type: 'team', label: 'Team members', hint: 'Name, email, ID, major, and year for each member' },
 ]
+
+// Columns every applicant fills in for each team member (one row per member).
+export const TEAM_MEMBER_FIELDS = [
+  { key: 'firstName', label: 'First name', inputType: 'text' },
+  { key: 'lastName', label: 'Last name', inputType: 'text' },
+  { key: 'email', label: 'Email', inputType: 'email', placeholder: 'name@school.edu' },
+  { key: 'studentId', label: 'Student ID', inputType: 'text' },
+  { key: 'major', label: 'Major', inputType: 'text' },
+  { key: 'classYear', label: 'Class year', inputType: 'number', placeholder: 'e.g. 2027' },
+]
+
+export function newTeamMember() {
+  return { id: newId('member'), ...Object.fromEntries(TEAM_MEMBER_FIELDS.map((f) => [f.key, ''])) }
+}
 
 export const JUDGE_FIELD_TYPES = [
   { type: 'score', label: 'Score', hint: 'A slider from low to high' },
@@ -81,8 +96,12 @@ export function newField(type, audience) {
     required: true,
   }
   if (TEXT_TYPES.includes(type)) field.maxWords = ''
-  if (type === 'choice') field.options = ['', '']
+  if (type === 'choice') {
+    field.options = ['', '']
+    field.allowOther = false // adds an "Other" choice with a text box
+  }
   if (type === 'score') field.scale = { min: 0, max: 10 }
+  if (type === 'team') field.maxMembers = '' // blank = no limit
   if (audience === 'applicant') field.carryFrom = null // { roundId, fieldId }
   if (audience === 'judge') field.visibility = type === 'score' ? 'private' : 'shared' // 'shared' | 'private'
   return field
@@ -113,6 +132,8 @@ export function validateFields(fields) {
       problems.push(`${name} needs at least two choices.`)
     if (f.type === 'score' && !(Number(f.scale.max) > Number(f.scale.min)))
       problems.push(`${name} needs a top score higher than its lowest score.`)
+    if (f.type === 'team' && f.maxMembers !== '' && !(Number.isInteger(Number(f.maxMembers)) && Number(f.maxMembers) >= 1))
+      problems.push(`${name} needs a team size limit of at least 1, or leave it blank for no limit.`)
   })
   return problems
 }
